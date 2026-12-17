@@ -11,9 +11,9 @@ Home Assistant ──> Raspberry Pi ──Wi-Fi──> ESP32-S3 ──USB──>
    (pulpit)       (rysuje JPEG)          (USB host)
 ```
 
-![Prosty ekran zapasowy, dane przykładowe](docs/ekran-zapasowy.jpg)
+![Ramka Samsung SPF-107H pokazująca zegar i dane z Home Assistanta](docs/ramka.jpg)
 
-*Ekran zapasowy (dane przykładowe), widoczny, gdy pulpit HA nie działa.*
+*Działająca ramka. Na zdjęciu wbudowany prosty ekran, który pojawia się też, gdy pulpit HA nie działa.*
 
 ## Zawartość
 
