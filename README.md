@@ -104,3 +104,8 @@ Protokół ustalono dzięki projektom [LCD4Linux](https://github.com/TangoCash/l
 [pyframe](http://pyframe.blogspot.com/2011/12/pyframebasic-program_15.html) i
 [minimon](https://pmeerw.net/projects/minimon/). Pomysł z ESP32-S3 jako hostem USB:
 [OpenGate](https://github.com/Utzel-Butzel/OpenGate).
+
+## Licencja
+
+[GNU GPL v3](LICENSE). Wyjątek: `lcd4linux/drv_SamsungSPF.c` pochodzi z projektu LCD4Linux i pozostaje
+na licencji GPL v2 lub nowszej, zgodnie z nagłówkiem pliku.
