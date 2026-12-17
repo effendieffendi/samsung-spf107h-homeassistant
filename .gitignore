@@ -1,0 +1,6 @@
+secrets.yaml
+ramka.env
+*.token
+.esphome/
+__pycache__/
+*.bin

@@ -1,0 +1,26 @@
+# Przykladowy pulpit dopasowany do 1024x600 (powiekszenie 1.25).
+# Utworz w HA pusty pulpit o adresie "ramka-spf107", otworz edytor -> trzy kropki ->
+# "Edytor konfiguracji" i wklej ponizsze. Podmien nazwy encji na swoje.
+views:
+  - title: Ramka
+    path: ramka
+    type: sections
+    max_columns: 2
+    sections:
+      - type: grid
+        cards:
+          - {type: clock, clock_size: large, show_seconds: false, time_format: "24", grid_options: {columns: 12, rows: 3}}
+          - {type: entity, entity: sensor.temperatura_zewnetrzna, name: Na dworze, grid_options: {columns: 6, rows: 2}}
+          - {type: entity, entity: sensor.temperatura_w_domu, name: W domu, grid_options: {columns: 6, rows: 2}}
+          - {type: entity, entity: sensor.temperatura_wody, name: Ciepła woda, grid_options: {columns: 6, rows: 2}}
+          - {type: entity, entity: sensor.pm25, name: "Pył PM2,5", grid_options: {columns: 6, rows: 2}}
+      - type: grid
+        cards:
+          - {type: entity, entity: lock.drzwi, name: Zamek, state_color: true, grid_options: {columns: 6, rows: 2}}
+          - {type: entity, entity: cover.brama, name: Brama, state_color: true, grid_options: {columns: 6, rows: 2}}
+          - type: history-graph
+            hours_to_show: 24
+            entities:
+              - {entity: sensor.temperatura_zewnetrzna, name: Na dworze}
+              - {entity: sensor.temperatura_w_domu, name: W domu}
+            grid_options: {columns: 12, rows: 5}
