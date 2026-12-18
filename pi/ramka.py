@@ -235,6 +235,28 @@ SKRYPT_STANU = """
 """
 
 
+# Zakladki pulpitu do pokazania po kolei (bez podwidokow i ukrytych przed tym kontem).
+SKRYPT_PANELI = """
+(() => {
+  const ha = document.querySelector('home-assistant');
+  const szukaj = (w) => {
+    for (const e of w.querySelectorAll('*')) {
+      if (e.localName === 'hui-root') return e;
+      if (e.shadowRoot) { const x = szukaj(e.shadowRoot); if (x) return x; }
+    }
+    return null;
+  };
+  const root = ha && ha.shadowRoot && szukaj(ha.shadowRoot);
+  const views = (root && root.lovelace && root.lovelace.config.views) || [];
+  const ja = ha && ha.hass && ha.hass.user && ha.hass.user.id;
+  return views.map((v, i) => ({sciezka: String(v.path || i), subview: v.subview, visible: v.visible}))
+    .filter((v) => !v.subview && v.visible !== false
+      && (!Array.isArray(v.visible) || v.visible.some((u) => u.user === ja)))
+    .map((v) => v.sciezka);
+})()
+"""
+
+
 class Pulpit:
     """Chromium bez okna, sterowany przez potok (bez otwartego portu)."""
 
@@ -304,6 +326,15 @@ class Pulpit:
         w = self.polecenie("Runtime.evaluate", expression=SKRYPT_STANU, returnByValue=True)
         return (w["result"].get("value") or {"etap": "start"})["etap"]
 
+    def panele(self):
+        w = self.polecenie("Runtime.evaluate", expression=SKRYPT_PANELI, returnByValue=True)
+        return w["result"].get("value") or []
+
+    def przejdz(self, pulpit, panel):
+        cel = json.dumps(f"/{pulpit}/{panel}")
+        self.polecenie("Runtime.evaluate", expression=f"history.replaceState(null, '', {cel});"
+                       "window.dispatchEvent(new CustomEvent('location-changed', {detail: {replace: true}}))")
+
     def obraz(self):
         import base64
         d = self.polecenie("Page.captureScreenshot", format="png")["data"]
@@ -317,12 +348,22 @@ class Pulpit:
         os.close(self.od)
 
 
+def kropki(im, nr, ile):
+    """Znaczniki na dole ekranu: ktory panel z ilu."""
+    d = ImageDraw.Draw(im)
+    x = W // 2 - (ile - 1) * 10
+    for i in range(ile):
+        p = 5 if i == nr else 3
+        d.ellipse((x + i * 20 - p, H - 12 - p, x + i * 20 + p, H - 12 + p), fill=BIEL if i == nr else SZARY)
+
+
 class ObrazPulpitu:
     """Oddaje obraz pulpitu; gdy go nie ma, zwraca None i rysujemy ekran zapasowy."""
     OPISY = {"logowanie": "HA odrzucil token", "polaczenie": "HA nie odpowiada", "start": "strona sie laduje",
              "pulpit": "pulpit sie nie laduje - sprawdz, czy istnieje i czy to konto go widzi"}
 
-    def __init__(self, sciezka, token, powieksz):
+    def __init__(self, sciezka, token, powieksz, zmiana=0.0):
+        self.pulpit, self.zmiana, self.panel, self.od_panelu = sciezka.strip("/").split("/")[0], zmiana, None, 0.0
         self.arg, self.p, self.od, self.ostatni, self.dobry, self.opis = (sciezka, token, powieksz), None, 0.0, None, 0.0, ""
 
     def mow(self, opis):
@@ -343,7 +384,11 @@ class ObrazPulpitu:
                 self.p = Pulpit(*self.arg)
             e = self.p.etap()
             if e == "gotowe":
+                panele = self.nastepny_panel(teraz)
                 im = self.p.obraz()
+                if len(panele) > 1:
+                    kropki(im, panele.index(self.panel), len(panele))
+                teraz = time.monotonic()
                 if self.ostatni is not None or teraz - self.od > 5:
                     self.ostatni, self.dobry = im, teraz
                     self.mow("Pokazuje pulpit Home Assistanta")
@@ -356,13 +401,30 @@ class ObrazPulpitu:
                 self.p = None
         return self.zapas(teraz)
 
+    def nastepny_panel(self, teraz):
+        """Co self.zmiana sekund przechodzi do kolejnej zakladki pulpitu."""
+        if self.zmiana <= 0:
+            return []
+        panele = self.p.panele()
+        if not panele:
+            return []
+        if self.panel in panele and (len(panele) == 1 or teraz - self.od_panelu < self.zmiana):
+            return panele
+        nr = (panele.index(self.panel) + 1) % len(panele) if self.panel in panele else 0
+        self.panel = panele[nr]
+        self.p.przejdz(self.pulpit, self.panel)
+        time.sleep(3)           # karty i wykresy musza sie narysowac
+        self.od_panelu = time.monotonic()
+        return panele
+
     def zapas(self, teraz):     # krotkie przerwy przykrywa ostatni obraz
         return self.ostatni if self.ostatni is not None and teraz - self.dobry < 90 else None
 
 
 def petla_wifi(adres, token):
     sciezka = os.environ.get("RAMKA_PULPIT")
-    pulpit = ObrazPulpitu(sciezka, token, float(os.environ.get("RAMKA_POWIEKSZENIE", "1.25"))) if sciezka else None
+    pulpit = ObrazPulpitu(sciezka, token, float(os.environ.get("RAMKA_POWIEKSZENIE", "1.25")),
+                          float(os.environ.get("RAMKA_ZMIANA") or 0)) if sciezka else None
     klucz, j, kiedy, opis, wysl = None, b"", 0.0, None, b""
     while True:
         dn, t = dane, time.localtime()
@@ -385,7 +447,7 @@ def petla_wifi(adres, token):
             if nowy != opis:
                 print(nowy, flush=True)
                 opis = nowy
-        time.sleep(5 if pulpit else 1)
+        time.sleep(3 if pulpit else 1)
 
 
 def main():

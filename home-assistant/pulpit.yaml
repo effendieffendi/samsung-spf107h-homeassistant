@@ -1,4 +1,5 @@
 # Przykladowy pulpit dopasowany do 1024x600 (powiekszenie 1.25).
+# Na ekranie mieszcza sie dwie kolumny po 7 rzedow, reszta zostanie ucieta.
 # Utworz w HA pusty pulpit o adresie "ramka-spf107", otworz edytor -> trzy kropki ->
 # "Edytor konfiguracji" i wklej ponizsze. Podmien nazwy encji na swoje.
 views:
@@ -24,3 +25,23 @@ views:
               - {entity: sensor.temperatura_zewnetrzna, name: Na dworze}
               - {entity: sensor.temperatura_w_domu, name: W domu}
             grid_options: {columns: 12, rows: 5}
+  # Kazda kolejna zakladka to nastepny panel na ramce
+  - title: Pokoje
+    path: pokoje
+    type: sections
+    max_columns: 2
+    sections:
+      - type: grid
+        cards:
+          - {type: heading, heading: Temperatury w domu, icon: "mdi:home-thermometer"}
+          - {type: entity, entity: sensor.temperatura_salon, name: Salon, grid_options: {columns: 6, rows: 2}}
+          - {type: entity, entity: sensor.temperatura_sypialnia, name: Sypialnia, grid_options: {columns: 6, rows: 2}}
+      - type: grid
+        cards:
+          - type: history-graph
+            title: Ostatnie 24 h
+            hours_to_show: 24
+            entities:
+              - {entity: sensor.temperatura_salon, name: Salon}
+              - {entity: sensor.temperatura_sypialnia, name: Sypialnia}
+            grid_options: {columns: 12, rows: 7}

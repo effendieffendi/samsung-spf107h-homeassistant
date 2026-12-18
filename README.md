@@ -55,7 +55,9 @@ zasilanie. Używaj jednego źródła 5 V naraz.
 ### 2. Home Assistant
 
 1. Utwórz pulpit o adresie `ramka-spf107` i wklej `home-assistant/pulpit.yaml` z własnymi encjami.
-2. Utwórz token dostępu o długim okresie ważności, najlepiej dla osobnego użytkownika bez praw administratora.
+2. Każda zakładka tego pulpitu to osobny panel. Ramka pokazuje je po kolei, co `RAMKA_ZMIANA` sekund
+   (0 wyłącza zmianę). Nowe zakładki włącza do pokazu sama, podwidoki pomija.
+3. Utwórz token dostępu o długim okresie ważności, najlepiej dla osobnego użytkownika bez praw administratora.
 
 ### 3. Raspberry Pi
 
@@ -85,15 +87,15 @@ curl http://ramka.local:8080/status    # co widzi ESP32
 ## Ograniczenia
 
 - ESP32-S3 ma USB Full Speed (12 Mb/s): wystarcza na pulpit, nie na wideo
-- ramka tylko wyświetla, nie ma dotyku i nie przewija pulpitu
+- ramka tylko wyświetla, nie ma dotyku; karty niemieszczące się na ekranie są ucięte
 - `POST /obraz` jest domyślnie bez hasła; w niezaufanej sieci ustaw `key` w `ramka.yaml`
   i `RAMKA_KLUCZ` w `ramka.env`
 - inne modele SPF mają inne identyfikatory i nie są obsługiwane
 
 ## Stan
 
-Tor Raspberry Pi → ESP32-S3 → ramka działa na jednym egzemplarzu SPF-107H. Pokazywanie pulpitu
-sprawdzono na testowym Home Assistancie 2026.2. `instaluj.sh` łączy kroki z osobnych skryptów
+Tor Raspberry Pi → ESP32-S3 → ramka działa na jednym egzemplarzu SPF-107H, razem
+z przewijanymi panelami pulpitu z Home Assistanta 2026.12. `instaluj.sh` łączy kroki z osobnych skryptów
 i w tej postaci sprawdzono go tylko na sucho.
 
 ## Źródła
